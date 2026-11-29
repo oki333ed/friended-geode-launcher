@@ -17,10 +17,6 @@ jobs:
         - name: Debug
           lower: debug
           flavor: standard
-
-        - name: Release
-          lower: release
-          flavor: googlePlay
           
     runs-on: ubuntu-latest
 
@@ -44,15 +40,6 @@ jobs:
       if: ${{ matrix.config.flavor == 'standard' }}
       run: |
         ./gradlew app:assembleStandard${{ matrix.config.name }} \
-          -Pandroid.injected.signing.store.file="$HOME/release.keystore" \
-          -Pandroid.injected.signing.store.password="${{secrets.KEYSTORE_PASSWORD}}" \
-          -Pandroid.injected.signing.key.alias="${{secrets.KEY_ALIAS}}" \
-          -Pandroid.injected.signing.key.password="${{secrets.KEY_PASSWORD}}"
-
-    - name: Build project (Google Play)
-      if: ${{ matrix.config.flavor == 'googlePlay' }}
-      run: |
-        ./gradlew app:bundleGooglePlayRelease -PdisableAbiSplits \
           -Pandroid.injected.signing.store.file="$HOME/release.keystore" \
           -Pandroid.injected.signing.store.password="${{secrets.KEYSTORE_PASSWORD}}" \
           -Pandroid.injected.signing.key.alias="${{secrets.KEY_ALIAS}}" \
@@ -126,12 +113,3 @@ jobs:
         path: |
           ${{ steps.rename_apk_universal.outputs.path }}
           ${{ steps.rename_apk.outputs.path }}
-
-    - name: Upload Google Play build
-      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-      if: ${{ matrix.config.flavor == 'googlePlay' }}
-      with:
-        name: geode-launcher-google-play
-        path: |
-          ${{ steps.rename_aab.outputs.path }}
-          ${{ steps.rename_aab_mappings.outputs.path }}
