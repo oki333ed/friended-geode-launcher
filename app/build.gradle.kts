@@ -270,12 +270,10 @@ android {
         ndk.abiFilters += listOf("arm64-v8a")
     }
 
+    // ABI splits disabled — single ABI (arm64-v8a) via ndk.abiFilters
     splits {
         abi {
-            isEnable = !project.hasProperty("disableAbiSplits")
-            reset()
-            include("arm64-v8a")
-            isUniversalApk = false
+            isEnable = false
         }
     }
 
