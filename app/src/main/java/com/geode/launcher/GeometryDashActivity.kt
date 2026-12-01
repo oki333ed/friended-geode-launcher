@@ -187,7 +187,6 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         LauncherFix.performPatches()
 
         loadInternalMods()
-        loadGameAssetOverrides()
 
         val baseView = createView()
         if (gameVersionCode >= 42L) {
@@ -711,45 +710,6 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         }
     }
 
-
-    /**
-     * Copies bundled asset overrides (fonts, spritesheets, logos) into the game base directory
-     * so they take priority over the originals from the Geometry Dash package.
-     */
-    private fun loadGameAssetOverrides() {
-        val overrideBase = "game_overrides"
-
-        val listing = try {
-            assets.list(overrideBase)
-        } catch (_: IOException) {
-            null
-        } ?: return
-
-        val baseDir = LaunchUtils.getBaseDirectory(this)
-        // On Android GD resources live under assets/ (not Resources like on desktop)
-        val targets = listOf(
-            File(baseDir, "assets"),
-            baseDir,
-            File(baseDir, "game/assets")
-        )
-        targets.forEach { it.mkdirs() }
-
-        listing.forEach { fileName ->
-            if (fileName.isNullOrBlank()) return@forEach
-            try {
-                val primary = File(targets[0], fileName)
-                assets.open("$overrideBase/$fileName").use { input ->
-                    DownloadUtils.copyFile(input, primary.outputStream())
-                }
-                for (i in 1 until targets.size) {
-                    primary.copyTo(File(targets[i], fileName), overwrite = true)
-                }
-                println("Applied asset override: $fileName")
-            } catch (e: Exception) {
-                println("Failed to apply asset override $fileName: ${e.message}")
-            }
-        }
-    }
 
     private fun copyGeodeResources() {
         @Suppress("SENSELESS_COMPARISON")
