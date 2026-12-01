@@ -39,7 +39,10 @@ import org.cocos2dx.lib.Cocos2dxGLSurfaceView
 import org.cocos2dx.lib.Cocos2dxHelper
 import org.cocos2dx.lib.Cocos2dxRenderer
 import org.fmod.FMOD
+import org.json.JSONObject
 import java.io.File
+import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
@@ -696,18 +699,89 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         modDirectory.mkdirs()
 
         modListing?.forEach { fileName ->
-            if (fileName.endsWith(".geode")) {
-                val modOutput = File(modDirectory, fileName)
+            if (!fileName.endsWith(".geode")) return@forEach
 
-                if (!modOutput.exists()) {
-                    val mod = assets.open("$internalModBase/$fileName")
+            val modOutput = File(modDirectory, fileName)
+            val bundledVersion = readGeodeVersionFromAssets("$internalModBase/$fileName")
+            val installedVersion = if (modOutput.exists()) readGeodeVersionFromFile(modOutput) else null
+
+            val shouldInstall = when {
+                installedVersion == null -> true
+                bundledVersion == null -> false
+                compareGeodeVersions(bundledVersion, installedVersion) > 0 -> true
+                else -> false
+            }
+
+            if (shouldInstall) {
+                assets.open("$internalModBase/$fileName").use { mod ->
                     DownloadUtils.copyFile(mod, modOutput.outputStream())
-                    println("Copied internal mod $fileName")
-                } else {
-                    println("Internal mod $fileName already present, skipping")
                 }
+                println("Installed/updated internal mod $fileName ($installedVersion -> $bundledVersion)")
+            } else {
+                println("Keeping installed mod $fileName (installed=$installedVersion, bundled=$bundledVersion)")
             }
         }
+    }
+
+    /** Reads "version" from mod.json inside a .geode (zip) stored in assets. */
+    private fun readGeodeVersionFromAssets(assetPath: String): String? {
+        return try {
+            assets.open(assetPath).use { input ->
+                ZipInputStream(input).use { zis ->
+                    var entry = zis.nextEntry
+                    while (entry != null) {
+                        if (entry.name == "mod.json" || entry.name.endsWith("/mod.json")) {
+                            val text = zis.readBytes().toString(Charsets.UTF_8)
+                            return JSONObject(text).optString("version").takeIf { it.isNotEmpty() }
+                        }
+                        entry = zis.nextEntry
+                    }
+                }
+            }
+            null
+        } catch (e: Exception) {
+            println("Failed to read version from asset $assetPath: ${e.message}")
+            null
+        }
+    }
+
+    /** Reads "version" from mod.json inside an installed .geode file. */
+    private fun readGeodeVersionFromFile(file: File): String? {
+        return try {
+            ZipFile(file).use { zip ->
+                val entry = zip.getEntry("mod.json")
+                    ?: zip.entries().asSequence().firstOrNull { it.name.endsWith("/mod.json") }
+                    ?: return null
+                zip.getInputStream(entry).use { input ->
+                    val text = input.readBytes().toString(Charsets.UTF_8)
+                    JSONObject(text).optString("version").takeIf { it.isNotEmpty() }
+                }
+            }
+        } catch (e: Exception) {
+            println("Failed to read version from ${file.name}: ${e.message}")
+            null
+        }
+    }
+
+    /**
+     * Compares Geode-style versions (e.g. "v1.0.0", "1.2.3").
+     * @return >0 if a newer than b, 0 if equal, <0 if a older than b
+     */
+    private fun compareGeodeVersions(a: String, b: String): Int {
+        fun parse(v: String): List<Int> =
+            v.trim().removePrefix("v").removePrefix("V")
+                .split('.', '-', '+')
+                .mapNotNull { part -> part.takeWhile { it.isDigit() }.toIntOrNull() }
+
+        val pa = parse(a)
+        val pb = parse(b)
+        val len = maxOf(pa.size, pb.size)
+        for (i in 0 until len) {
+            val x = pa.getOrElse(i) { 0 }
+            val y = pb.getOrElse(i) { 0 }
+            if (x != y) return x.compareTo(y)
+        }
+        return 0
     }
 
 
