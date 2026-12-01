@@ -252,7 +252,7 @@ android {
         applicationId = "com.cmdxsus.friended"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0.0-friended"
 
         vectorDrawables {
@@ -289,10 +289,33 @@ android {
         // googlePlay flavor removed
     }
 
+    signingConfigs {
+        create("friended") {
+            // Shared keystore so debug and release APKs can update each other
+            val ks = rootProject.file("keystore/friended.jks")
+            if (ks.exists()) {
+                storeFile = ks
+                storePassword = "friended123"
+                keyAlias = "friended"
+                keyPassword = "friended123"
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("friended")
+        }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // Minify can produce "invalid package" / broken installs if native+reflection
+            // paths are over-shrunk; keep release installable. Enable later if needed.
+            isMinifyEnabled = false
+            isShrinkResources = false
+
+            signingConfig = signingConfigs.getByName("friended")
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
