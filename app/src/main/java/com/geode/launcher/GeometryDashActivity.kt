@@ -702,13 +702,25 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
             if (!fileName.endsWith(".geode")) return@forEach
 
             val modOutput = File(modDirectory, fileName)
-            val bundledVersion = readGeodeVersionFromAssets("$internalModBase/$fileName")
-            val installedVersion = if (modOutput.exists()) readGeodeVersionFromFile(modOutput) else null
+            val bundledMeta = readGeodeMetaFromAssets("$internalModBase/$fileName")
+            val bundledVersion = bundledMeta?.version
+            val bundledId = bundledMeta?.id
+
+            // Prefer same filename; also consider any installed mod with the same id
+            val installedVersion = when {
+                modOutput.exists() -> readGeodeMetaFromFile(modOutput)?.version
+                bundledId != null -> findInstalledVersionById(modDirectory, bundledId)
+                else -> null
+            }
 
             val shouldInstall = when {
-                installedVersion == null -> true
+                // Only install if nothing is present yet
+                !modOutput.exists() && installedVersion == null -> true
+                // File exists but we couldn't read version — do NOT overwrite (may be newer)
+                modOutput.exists() && installedVersion == null -> false
                 bundledVersion == null -> false
-                compareGeodeVersions(bundledVersion, installedVersion) > 0 -> true
+                // Upgrade only when bundled is strictly newer
+                installedVersion != null && compareGeodeVersions(bundledVersion, installedVersion) > 0 -> true
                 else -> false
             }
 
@@ -723,8 +735,18 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         }
     }
 
-    /** Reads "version" from mod.json inside a .geode (zip) stored in assets. */
-    private fun readGeodeVersionFromAssets(assetPath: String): String? {
+    private data class GeodeModMeta(val id: String?, val version: String?)
+
+    private fun findInstalledVersionById(modDirectory: File, modId: String): String? {
+        val files = modDirectory.listFiles { f -> f.isFile && f.name.endsWith(".geode") } ?: return null
+        for (file in files) {
+            val meta = readGeodeMetaFromFile(file)
+            if (meta?.id == modId) return meta.version
+        }
+        return null
+    }
+
+    private fun readGeodeMetaFromAssets(assetPath: String): GeodeModMeta? {
         return try {
             assets.open(assetPath).use { input ->
                 ZipInputStream(input).use { zis ->
@@ -732,7 +754,11 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
                     while (entry != null) {
                         if (entry.name == "mod.json" || entry.name.endsWith("/mod.json")) {
                             val text = zis.readBytes().toString(Charsets.UTF_8)
-                            return JSONObject(text).optString("version").takeIf { it.isNotEmpty() }
+                            val json = JSONObject(text)
+                            return GeodeModMeta(
+                                id = json.optString("id").takeIf { it.isNotEmpty() },
+                                version = json.optString("version").takeIf { it.isNotEmpty() }
+                            )
                         }
                         entry = zis.nextEntry
                     }
@@ -740,13 +766,12 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
             }
             null
         } catch (e: Exception) {
-            println("Failed to read version from asset $assetPath: ${e.message}")
+            println("Failed to read mod.json from asset $assetPath: ${e.message}")
             null
         }
     }
 
-    /** Reads "version" from mod.json inside an installed .geode file. */
-    private fun readGeodeVersionFromFile(file: File): String? {
+    private fun readGeodeMetaFromFile(file: File): GeodeModMeta? {
         return try {
             ZipFile(file).use { zip ->
                 val entry = zip.getEntry("mod.json")
@@ -754,11 +779,15 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
                     ?: return null
                 zip.getInputStream(entry).use { input ->
                     val text = input.readBytes().toString(Charsets.UTF_8)
-                    JSONObject(text).optString("version").takeIf { it.isNotEmpty() }
+                    val json = JSONObject(text)
+                    GeodeModMeta(
+                        id = json.optString("id").takeIf { it.isNotEmpty() },
+                        version = json.optString("version").takeIf { it.isNotEmpty() }
+                    )
                 }
             }
         } catch (e: Exception) {
-            println("Failed to read version from ${file.name}: ${e.message}")
+            println("Failed to read mod.json from ${file.name}: ${e.message}")
             null
         }
     }
