@@ -726,10 +726,11 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         } ?: return
 
         val baseDir = LaunchUtils.getBaseDirectory(this)
+        // On Android GD resources live under assets/ (not Resources like on desktop)
         val targets = listOf(
+            File(baseDir, "assets"),
             baseDir,
-            File(baseDir, "Resources"),
-            File(baseDir, "game")
+            File(baseDir, "game/assets")
         )
         targets.forEach { it.mkdirs() }
 
