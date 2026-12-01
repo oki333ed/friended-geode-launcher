@@ -427,7 +427,8 @@ class ReleaseManager private constructor(
     }
 
     fun afterUseCachedUpdate() {
-        checkCachedLauncherUpdate()
+        // Launcher auto-updater disabled
+        // checkCachedLauncherUpdate()
         _uiState.tryEmit(ReleaseManagerState.Finished())
     }
 
@@ -451,7 +452,8 @@ class ReleaseManager private constructor(
             return
         }
 
-        checkLauncherUpdate()
+        // Launcher auto-updater disabled
+        // checkLauncherUpdate()
 
         if (release == null) {
             val currentTime = Clock.System.now().toEpochMilliseconds()
@@ -570,8 +572,17 @@ class ReleaseManager private constructor(
      */
     @OptIn(DelicateCoroutinesApi::class)
     fun checkForUpdates(isManual: Boolean = false): StateFlow<ReleaseManagerState> {
-        // Auto-updater disabled for this custom Friended build
-        _uiState.value = ReleaseManagerState.Finished(hasUpdated = false)
+        if (!isInUpdate) {
+            if (isManual || !shouldUseCache()) {
+                _uiState.value = ReleaseManagerState.InUpdateCheck
+                updateJob = GlobalScope.launch {
+                    checkForNewRelease(isManual)
+                }
+            } else {
+                afterUseCachedUpdate()
+            }
+        }
+
         return _uiState.asStateFlow()
     }
 }

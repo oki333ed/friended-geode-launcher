@@ -45,8 +45,7 @@ enum class ApplicationIcon {
     PRIDE,
     TRANS,
     GREEN,
-    SAPPHIRE,
-    FRIENDED;
+    SAPPHIRE;
 
     companion object {
         fun fromId(id: String) = when (id) {
@@ -56,7 +55,6 @@ enum class ApplicationIcon {
             "trans" -> TRANS
             "sapphire" -> SAPPHIRE
             "green" -> GREEN
-            "friended" -> FRIENDED
             else -> DEFAULT
         }
     }
@@ -68,7 +66,6 @@ enum class ApplicationIcon {
         TRANS -> "trans"
         SAPPHIRE -> "sapphire"
         GREEN -> "green"
-        FRIENDED -> "friended"
     }
 }
 
@@ -116,12 +113,6 @@ object IconUtils {
             component = "MainActivityGreen",
             iconId = R.mipmap.ic_launcher_green,
             nameId = R.string.application_icon_green,
-        )
-        ApplicationIcon.FRIENDED -> ApplicationIconDetails(
-            id = id.toId(),
-            component = "MainActivityFriended",
-            iconId = R.mipmap.ic_launcher_friended,
-            nameId = R.string.application_icon_friended,
         )
     }
 }
