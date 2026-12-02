@@ -23,10 +23,14 @@
     <string name="launcher_error_icon_alt">иконка ошибки</string>
     <string name="launcher_unsupported_version_title">Неподдерживаемая версия</string>
     <string name="launcher_newer_version_title">Доступна новая версия</string>
-    <string name="launcher_unsupported_version_description">\n        &lt;![CDATA[The currently installed version of Geometry Dash is &lt;b&gt;newer than&lt;/b&gt; what the launcher expects. This is &lt;b&gt;separate&lt;/b&gt; from the version supported by Geode.&lt;br /&gt;To prevent instability, make sure you are using the latest updates of the launcher and Geode.]]&gt;\n    </string>
+    <string name="launcher_unsupported_version_description">
+        <![CDATA[Установленная версия Geometry Dash <b>новее</b>, чем ожидает лаунчер. Это <b>не то же самое</b>, что поддержка со стороны Geode.<br />Чтобы избежать сбоев, используйте последние обновления лаунчера и Geode.]]>
+    </string>
     <string name="launcher_game_update_required_short">Нужно обновить игру</string>
     <string name="launcher_game_update_required">Требуется обновление Geometry Dash.</string>
-    <string name="launcher_game_update_required_no_geode">Требуется обновление Geometry Dash для работы Geode.</string>
+    <string name="launcher_game_update_required_no_geode">
+        <![CDATA[Установленная версия Geometry Dash <b>не поддерживается</b> Geode. Обновите Geometry Dash до <b>версии %1$s</b>, чтобы скачать Geode.<br /> Сейчас у вас версия %2$s.]]>
+    </string>
     <string name="launcher_update_available">A new launcher update is available!</string>
     <string name="launcher_update_dismiss">Dismiss</string>
     <string name="launcher_update_view">View</string>
