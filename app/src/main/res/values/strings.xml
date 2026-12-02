@@ -348,4 +348,8 @@
     <string name="title_activity_geode_logs">Geode logs</string>
     <string name="application_geode_logs_no_logs">No logs available.</string>
     <string name="application_geode_logs_empty">File was empty.</string>
+    <string name="preference_language_name">Language</string>
+    <string name="preference_language_select">Select language</string>
+    <string name="preference_language_english">English</string>
+    <string name="preference_language_russian">Русский</string>
 </resources>

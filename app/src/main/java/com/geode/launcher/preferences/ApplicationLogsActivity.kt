@@ -61,10 +61,15 @@ import com.geode.launcher.ui.theme.LocalTheme
 import com.geode.launcher.ui.theme.Theme
 import com.geode.launcher.ui.theme.Typography
 import com.geode.launcher.ui.theme.robotoMonoFamily
+import com.geode.launcher.utils.LocaleHelper
 import com.geode.launcher.utils.PreferenceUtils
 import kotlinx.coroutines.launch
 
 class ApplicationLogsActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
 

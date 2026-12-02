@@ -98,6 +98,7 @@ import com.geode.launcher.utils.Constants
 import com.geode.launcher.utils.GamePackageUtils
 import com.geode.launcher.utils.IconUtils
 import com.geode.launcher.utils.LaunchUtils
+import com.geode.launcher.utils.LocaleHelper
 import com.geode.launcher.utils.PreferenceUtils
 import kotlinx.coroutines.launch
 import java.net.ConnectException
@@ -107,6 +108,10 @@ import kotlin.time.Clock
 
 
 class SettingsActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -388,6 +393,19 @@ fun GeneralSettingsGroup() {
                 2 to stringResource(R.string.preference_theme_dark),
             ),
             extraSelectBehavior = { updateTheme(context, it) }
+        )
+        SettingsStringSelectCard(
+            title = stringResource(R.string.preference_language_name),
+            dialogTitle = stringResource(R.string.preference_language_select),
+            preferenceKey = PreferenceUtils.Key.LANGUAGE,
+            options = linkedMapOf(
+                LocaleHelper.EN_US to stringResource(R.string.preference_language_english),
+                LocaleHelper.RU_RU to stringResource(R.string.preference_language_russian),
+            ),
+            extraSelectBehavior = {
+                // Recreate so attachBaseContext reloads locale + string resources
+                (context as? android.app.Activity)?.recreate()
+            }
         )
         SettingsCard(
             title = stringResource(R.string.preference_black_background_name),

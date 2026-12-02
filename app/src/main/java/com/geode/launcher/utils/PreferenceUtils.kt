@@ -139,6 +139,7 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
         LAUNCH_ARGUMENTS,
         LIMIT_ASPECT_RATIO,
         DISPLAY_MODE,
+        LANGUAGE,
         RELEASE_CHANNEL_TAG,
         DEVELOPER_MODE,
         CLEANUP_APKS,
@@ -164,7 +165,8 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
     }
 
     private fun defaultValueForIntKey(key: Key) = when (key) {
-        Key.DISPLAY_MODE -> if (this.getBoolean(Key.LIMIT_ASPECT_RATIO)) 1 else 0
+        // Default to Edge-to-edge (FULLSCREEN = 2); Default option itself stays available
+        Key.DISPLAY_MODE -> 2
         Key.SCREEN_ZOOM -> 100
         Key.WAIT_PERIOD -> 3
         // people wanted a reset on nightly anyways, so this is a good excuse to do so
@@ -172,6 +174,7 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
     }
 
     private fun defaultValueForStringKey(key: Key) = when (key) {
+        Key.LANGUAGE -> "en_US"
         Key.CUSTOM_ASPECT_RATIO -> "16_9"
         Key.SELECTED_ICON -> "default"
         else -> null
@@ -190,6 +193,7 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
             Key.LAUNCH_ARGUMENTS -> "PreferenceLaunchArguments"
             Key.LIMIT_ASPECT_RATIO -> "PreferenceLimitAspectRatio"
             Key.DISPLAY_MODE -> "PreferenceDisplayMode"
+            Key.LANGUAGE -> "PreferenceLanguage"
             Key.RELEASE_CHANNEL_TAG -> "PreferenceReleaseChannelTag"
             Key.DEVELOPER_MODE -> "PreferenceDeveloperMode"
             Key.CLEANUP_APKS -> "PreferenceCleanupPackages"
